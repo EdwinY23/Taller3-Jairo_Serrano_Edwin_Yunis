@@ -35,11 +35,12 @@ function renderMath(){
 function setupData(d){
  const v=d.ruteo;
  if(v.nodes.length!==24||v.dist.length!==24||v.tsp.cost!==500||v.cvrp.cost!==682){throw new Error('Datos originales incompletos o inconsistentes')}
- renderDistances(v);renderClusters(v);renderTSP(v);renderCVRP(v);renderACO(v);renderSensitivity(v);renderDual(d.transporte);renderMethodBars(v);
+ renderDistances(v);renderClusters(v);renderTSP(v);renderCVRP(v);renderBalance(v);renderACO(v);renderSensitivity(v);renderDual(d.transporte);renderMethodBars(v);
 }
 function renderMethodBars(v){
- const max=Math.max(...v.comparacion.filter(x=>x.metodo!=='Óptimo exacto MILP').map(x=>x.cost));
- $('metodo-barras').innerHTML=v.comparacion.filter(x=>x.metodo!=='Óptimo exacto MILP').map((m,i)=>`<div class="bar-row"><span class="bar-label">${esc(m.metodo)}</span><div class="bar-track"><div class="bar-fill" style="width:${(m.cost/max*100).toFixed(1)}%;background:${['#b9c8d7','#078f85','#dd9651'][i]}"></div></div><span class="bar-value">${fmt(m.cost)}</span></div>`).join('');
+ const methods=v.comparacion.filter(x=>x.metodo!=='Óptimo exacto MILP'&&!x.metodo.toLowerCase().includes('vecino'));
+ const max=Math.max(500,...methods.map(x=>x.cost));
+ $('metodo-barras').innerHTML=methods.map(m=>`<div class="bar-row"><span class="bar-label">${esc(m.metodo)}</span><div class="bar-track"><div class="bar-fill" style="width:${(m.cost/max*100).toFixed(1)}%;background:${m.metodo.includes('ACO')?'#d18b44':'#168f86'}"></div></div><span class="bar-value">${fmt(m.cost)}</span></div>`).join('');
 }
 function renderDistances(v){
  const from=$('from-node'),to=$('to-node');
@@ -82,16 +83,47 @@ function renderTSP(v){
  $('tsp-arcs').textContent=`Ruta de 24 arcos · costo comprobado = ${fmt(routeCost(v,v.tsp.route))}`;
 }
 function renderCVRP(v){
- const routes=v.cvrp.routes;
- function draw(choice){
-  const selected=choice==='all'?routes:routes.filter(r=>r.id===Number(choice));
-  drawRouteMap('cvrp-map',v,selected.map(r=>({route:r.route,color:colors[r.id-1],width:choice==='all'?2.7:4,opacity:.88})));
-  document.querySelectorAll('[data-vehicle]').forEach(b=>b.classList.toggle('active',b.dataset.vehicle===choice));
+ const choices={optimo:{routes:v.cvrp.routes,cost:v.cvrp.cost},equilibrado:v.cvrp.alternativaEquilibrada};
+ function draw(){
+  const mode=$('cvrp-scenario').value,scenario=choices[mode]||choices.optimo;
+  const chosen=$('cvrp-vehicle').value;
+  const selected=chosen==='all'?scenario.routes:scenario.routes.filter(r=>r.id===Number(chosen));
+  drawRouteMap('cvrp-map',v,selected.map(r=>({route:r.route,color:colors[r.id-1],width:chosen==='all'?2.7:4,opacity:.88})));
+  $('cvrp-scenario-note').textContent=mode==='optimo'?
+   '682 · mínimo exacto de distancia; capacidad máxima 250. La ruta 4 transporta 116 unidades.':
+   '702 · propuesta factible con cargas más equilibradas. No se ha demostrado optimalidad global para el objetivo de balance.';
+  $('cvrp-route-cards').innerHTML=scenario.routes.map(r=>`<button type="button" class="route-entry" data-vehicle="${r.id}"><strong style="color:${colors[r.id-1]}">Vehículo ${r.id} · distancia ${r.cost}</strong><span class="trail">${r.route.join(' → ')}</span><div class="meter"><div style="width:${(r.load/250*100).toFixed(1)}%;--meter:${colors[r.id-1]}"></div></div><div class="meter-meta"><span>Carga ${r.load} / 250</span><span>${fmt(r.load/250*100)} %</span></div></button>`).join('');
+  $('cvrp-route-cards').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('cvrp-vehicle').value=b.dataset.vehicle;draw()}));
+  document.querySelectorAll('[data-vehicle]').forEach(b=>b.classList.toggle('active',b.dataset.vehicle===chosen));
  }
- $('cvrp-route-cards').innerHTML=routes.map(r=>`<button type="button" class="route-entry" data-vehicle="${r.id}"><strong style="color:${colors[r.id-1]}">Vehículo ${r.id} · costo ${r.cost}</strong><span class="trail">${r.route.join(' → ')}</span><div class="meter"><div style="width:${(r.load/250*100).toFixed(1)}%;--meter:${colors[r.id-1]}"></div></div><div class="meter-meta"><span>Carga ${r.load} / 250</span><span>${fmt(r.load/250*100)} %</span></div></button>`).join('');
- $('cvrp-vehicle').addEventListener('change',e=>draw(e.target.value));
- $('cvrp-route-cards').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('cvrp-vehicle').value=b.dataset.vehicle;draw(b.dataset.vehicle)}));
- draw('all');
+ $('cvrp-scenario').addEventListener('change',()=>{$('cvrp-vehicle').value='all';draw()});
+ $('cvrp-vehicle').addEventListener('change',draw);
+ draw();
+}
+function renderBalance(v){
+ const base=v.cvrp.routes, alt=v.cvrp.alternativaEquilibrada.routes;
+ if(base.length!==4||alt.length!==4)throw new Error('Comparación de cargas: se esperan cuatro vehículos');
+ const total=alt.reduce((sum,r)=>sum+r.load,0);
+ const seen=new Set();
+ for(const r of alt){
+  const customers=r.route.slice(1,-1);
+  if(r.route[0]!==0||r.route.at(-1)!==0||r.load>250||r.load!==customers.reduce((sum,i)=>sum+v.nodes[i].demanda,0)||r.cost!==routeCost(v,r.route))throw new Error('Escenario de equilibrio incorrecto');
+  for(const i of customers){if(seen.has(i))throw new Error('Cliente duplicado en equilibrio');seen.add(i)}
+ }
+ if(total!==835||seen.size!==23||alt.reduce((sum,r)=>sum+r.cost,0)!==702)throw new Error('Comprobación de propuesta de equilibrio fallida');
+ const range=routes=>Math.max(...routes.map(r=>r.load))-Math.min(...routes.map(r=>r.load));
+ const items=[
+  ['Carga media por vehículo',fmt(total/4),'835 unidades entre cuatro camiones'],
+  ['Diferencia inicial de cargas',fmt(range(base)),'250 menos 116 unidades'],
+  ['Diferencia con equilibrio',fmt(range(alt)),'221 menos 192 unidades'],
+  ['Distancia adicional',fmt(702-682)+' · '+fmt((702-682)/682*100)+' %','702 frente al óptimo de 682']
+ ];
+ $('balance-kpis').innerHTML=items.map(([label,value,note])=>`<div class="card balance-stat"><div class="kpi-label">${label}</div><div class="kpi-number">${value}</div><div class="kpi-sub">${note}</div></div>`).join('');
+ $('balance-table').innerHTML=base.map((r,i)=>`<tr><td><strong>Vehículo ${r.id}</strong></td><td class="num">${r.load}</td><td class="num">${fmt(r.load/250*100)} %</td><td class="num">${alt[i].load}</td><td class="num">${fmt(alt[i].load/250*100)} %</td></tr>`).join('');
+ $('balance-bars').innerHTML=base.map((r,i)=>`<div class="balance-vehicle-row"><strong>Camión ${r.id}</strong><div><div class="balance-minirow"><span>Distancia mínima</span><div class="bar-track"><div class="bar-fill" style="width:${r.load/250*100}%;background:#96aabe"></div></div><span>${r.load}</span></div><div class="balance-minirow"><span>Equilibrio de carga</span><div class="bar-track"><div class="bar-fill" style="width:${alt[i].load/250*100}%;background:#0b9c8f"></div></div><span>${alt[i].load}</span></div></div></div>`).join('');
+ $('balance-propuesta-total').textContent='702';
+ $('balance-range').textContent=fmt(range(base))+' → '+fmt(range(alt));
+ $('balance-scheme').textContent='Las rutas alternativas cubren los 23 clientes, suman '+fmt(total)+' unidades y respetan el máximo 250 en cada vehículo. Sus distancias provienen de la matriz Manhattan.';
 }
 function renderACO(v){
  $('pheromone-edges').innerHTML=v.finalPheromoneTop.map(([arc,tau,dist])=>`<tr><td><strong>${esc(arc)}</strong></td><td class="num">${fmt(tau)}</td><td class="num">${fmt(dist)}</td></tr>`).join('');
