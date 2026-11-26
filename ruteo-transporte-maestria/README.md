@@ -1,77 +1,64 @@
-# Optimización de rutas y modelos de transporte
+# Optimización de rutas de vehículos · GRASP, 2-OPT y colonia de hormigas (ACO)
 
 **Maestría en Ingeniería Industrial · Universidad del Norte · 2026**
 
-Presentación académica de **dos trabajos ya desarrollados y verificados** en el grupo. El dashboard conecta el procedimiento, la formulación y los resultados usando exclusivamente los archivos originales incluidos en `material/`.
+Dashboard académico dedicado exclusivamente al **problema de ruteo**. Presentamos la matriz de distancias Manhattan, el algoritmo de colonia de hormigas (ACO) como heurística principal, GRASP + 2-OPT como contraste y el estudio de distribución de cargas en cuatro vehículos.
 
-## Abrir el dashboard
+## Accesos
 
-**GitHub Pages:** https://edwiny23.github.io/Taller3-Jairo_Serrano_Edwin_Yunis/ruteo-transporte-maestria/
+- **Dashboard:** https://edwiny23.github.io/Taller3-Jairo_Serrano_Edwin_Yunis/ruteo-transporte-maestria/
+- **Código y materiales:** https://github.com/EdwinY23/Taller3-Jairo_Serrano_Edwin_Yunis/tree/main/ruteo-transporte-maestria
 
-**Repositorio:** https://github.com/EdwinY23/Taller3-Jairo_Serrano_Edwin_Yunis/tree/main/ruteo-transporte-maestria
+## Alcance y resultados principales
 
-## Contenido
+| Tema | Resultado | Interpretación |
+|---|---:|---|
+| Nodos del problema | 24 | Depósito 0 y 23 clientes |
+| Demanda total | 835 | Unidades distribuidas entre clientes |
+| Cluster 1 | 160 | Mínimo comprobado del primer cluster |
+| **ACO · TSP** | **500** | Mejor ruta encontrada en la iteración 94, equivalente al óptimo exacto |
+| GRASP + 2-OPT · TSP | 500 | Heurística alternativa de comparación |
+| CVRP · capacidad 250 | **682** | Mínimo exacto de distancia con cuatro vehículos |
+| Barrido angular CVRP | 706 | Agrupamiento de referencia |
+| CVRP con cargas más equilibradas | **702** | Alternativa factible, no óptimo global certificado de balance |
 
-### 1. Ruteo de vehículos · ACO como heurística principal
+La propuesta de equilibrio utiliza cargas **210, 212, 192 y 221** frente a las cargas **240, 229, 250 y 116** del mínimo de distancia. La diferencia máxima–mínima pasa de **134 a 29** unidades, con **20 unidades adicionales de distancia**, equivalentes al **2,93 %**.
 
-- Datos: **24 nodos**, depósito 0, demanda total **835**, matriz Manhattan, cuatro clusters de barrido angular.
-- Cluster 1: solución de costo **160**, comprobada sobre 5.040 permutaciones.
-- **ACO, heurística principal (TSP sin capacidad):** óptimo exacto **500**, alcanzado por la colonia de hormigas (24 hormigas, a = 1, b = 2, ρ = 0,1) en la iteración 94. GRASP + 2-OPT (α = 0,3) sirve como referencia de comparación: 500 en la iteración 5.
-- **CVRP con capacidad 250:** costo óptimo **682** en cuatro vehículos, frente a **706** del barrido. Cargas óptimas de distancia: 240, 229, 250 y 116, con una diferencia máxima-mínima de 134.
-- **Nueva propuesta de equilibrio de cargas:** cuatro rutas verificadas de cargas 210, 212, 192 y 221 (diferencia de 29), con distancia total **702**, un incremento del **2,93 %** frente a 682. Es una alternativa factible verificada, **no se presenta como un óptimo global de balance**. Para cada grupo fijo de clientes se verificó por enumeración exacta el mínimo del orden de visita.
-- Visualizaciones: matriz 24 × 24, consulta de distancias, rutas, cargas y análisis de convergencia, feromonas y sensibilidad del notebook original.
+### Cómo funciona ACO
 
-### 2. Modelos de transporte
+Nuestra colonia artificial utiliza **24 hormigas**, **200 iteraciones**, **α = 1**, **β = 2** y **evaporación ρ = 0,1**. Las hormigas construyen rutas completas y escogen sucesivamente nodos aún no visitados mediante una probabilidad proporcional a la feromona acumulada y a la visibilidad inversa de las distancias.
 
-- Ejercicio de gravilla: oferta 235, demanda 215 y destino ficticio D = 20.
-- **Primal y dual:** Z = W = **2.424**; formulación desarrollada y valores de las siete variables duales.
-- Holgura complementaria, óptimos alternativos y sensibilidad de oferta y demanda.
-- Ejercicio de producción de cuatro semanas: solución **$3.610.000**, de los que $3.400.000 corresponden a producción y $210.000 a inventario. Sin uso de horas extras.
+Cada iteración evapora el 10 % de la feromona; después, cada hormiga deposita una cantidad **Q/L** en los arcos de su recorrido. El mapa de calor muestra el aprendizaje acumulado. La colonia llega a **500** en la iteración 94, igual al óptimo confirmado por el modelo exacto de TSP.
 
-## Fuentes y trazabilidad
+Este ACO original trabaja con **una sola ruta, sin restricciones de capacidad**. El análisis de los cuatro camiones corresponde a un problema CVRP separado. La adaptación de ACO para equilibrar capacidades está planteada como trabajo futuro y **no se afirma ejecutada**.
+
+## Archivos utilizados para el ejercicio de ruteo
 
 | Archivo | Contenido |
 |---|---|
-| [`material/CONTEXTO.md`](material/CONTEXTO.md) | Definiciones, decisiones del grupo, resultados originales y aclaraciones |
-| [`material/Matriz_Distancias_Ruta.xlsx`](material/Matriz_Distancias_Ruta.xlsx) | Coordenadas, distancias, demandas y clusters. La hoja `Demandas ` termina en un espacio. |
-| [`material/GRASP_ACO_24_nodos.ipynb`](material/GRASP_ACO_24_nodos.ipynb) | GRASP, 2-OPT, ACO y gráficos ya ejecutados |
-| [`material/modelo_exacto_TSP.py`](material/modelo_exacto_TSP.py) | Modelo entero exacto de TSP |
-| [`material/modelo_exacto_CVRP.py`](material/modelo_exacto_CVRP.py) | Modelo entero exacto de CVRP; pasar capacidad como argumento |
-| [`material/Transporte_entregable.tex`](material/Transporte_entregable.tex) | Fuente completa del entregable de PL, primal, dual y sensibilidad |
-| [`material/Transporte_entregable.pdf`](material/Transporte_entregable.pdf) | Entregable final del grupo de programación lineal |
-| [`data/resultados.json`](data/resultados.json) | Datos normalizados, óptimos originales y nueva propuesta independiente de equilibrio |
-| [`material/comprobar_equilibrio_cvrp.py`](material/comprobar_equilibrio_cvrp.py) | Verificación aritmética y enumeración exacta de visitas para cada ruta de la nueva propuesta |
-| [`data/comprobaciones.json`](data/comprobaciones.json) | Verificaciones aritméticas de rutas, cargas, balances y objetivos |
+| [Matriz_Distancias_Ruta.xlsx](material/Matriz_Distancias_Ruta.xlsx) | Coordenadas, distancias Manhattan, demandas y clusters; la hoja `Demandas ` incluye un espacio final |
+| [GRASP_ACO_24_nodos.ipynb](material/GRASP_ACO_24_nodos.ipynb) | Notebook original ejecutado, ruta, feromonas, convergencia y sensibilidad |
+| [modelo_exacto_TSP.py](material/modelo_exacto_TSP.py) | Modelo entero que confirma el óptimo TSP de 500 |
+| [modelo_exacto_CVRP.py](material/modelo_exacto_CVRP.py) | Modelo entero que confirma el óptimo CVRP de 682 con capacidad 250 |
+| [comprobar_equilibrio_cvrp.py](material/comprobar_equilibrio_cvrp.py) | Comprobación de visitas, cargas, distancias y recorridos de la alternativa equilibrada |
+| [resultados.json](data/resultados.json) | Datos estructurados utilizados por el dashboard |
 
-Las figuras de convergencia, feromonas y rutas en `assets/` se extrajeron de las salidas **ya ejecutadas** de `GRASP_ACO_24_nodos.ipynb`. No se volvieron a correr GRASP ni ACO para construir la web.
+Los modelos enteros de TSP y CVRP son **modelos exactos de referencia para el propio problema de ruteo**. No corresponden a los ejercicios independientes de programación lineal de transporte.
 
 ## Verificación y reproducibilidad
 
-- Comprobamos que las 576 distancias se ajustan a la métrica **Manhattan**, y que la matriz es simétrica.
-- Comprobamos la suma de los arcos del TSP (500), las cargas y costos del CVRP (682) y el costo del cluster 1 (160).
-- Comprobamos los balances del plan de gravilla, que el costo primal y el valor dual son 2.424 y que las holguras duales cumplen la no negatividad y complementariedad.
-- Comprobamos los balances de fuentes y destinos del ejercicio semanal y el desglose de costos $3.610.000.
-- **No modificamos los resultados óptimos originales.** El 682 sigue siendo el mínimo certificado de distancia. El escenario 702 es una redistribución nueva de compromiso entre distancia y equilibrio, comprobada sobre los datos Manhattan y por enumeración exacta de cada subconjunto de clientes; no hay certificado de optimalidad global multiobjetivo.
+- La matriz de 24 × 24 corresponde a distancias Manhattan y es simétrica.
+- Los 23 clientes se visitan una sola vez en cada programación CVRP.
+- Se comprobaron las distancias de la ruta TSP (500), la solución CVRP de mínima distancia (682) y la alternativa de balance (702).
+- Las cuatro cargas de la alternativa equilibrada respetan el máximo de 250 unidades por vehículo.
+- Los modelos exactos y las gráficas de ACO se conservan de los trabajos originales. No se recalcularon las metaheurísticas para elaborar el dashboard.
+- La solución de 702 no se presenta como óptimo multiobjetivo certificado.
 
-### Ejecutar los modelos exactos originales
-
-Los scripts trabajan sobre el Excel situado en su misma carpeta. Desde `material/`, una vez instaladas las dependencias originales:
+Para reproducir los modelos exactos, ubicarse en la carpeta `material/` con sus dependencias instaladas y el archivo Excel en esa misma carpeta:
 
 ```bash
 python modelo_exacto_TSP.py
 python modelo_exacto_CVRP.py 250
 ```
 
-La representación gráfica de las rutas une coordenadas para indicar el **orden de visita**. Es un esquema de visualización, no una distancia euclidiana. El costo procede siempre de la matriz Manhattan.
-
-## Acerca de la presentación
-
-El sitio es HTML, CSS y JavaScript estático, sin servidor ni bibliotecas de gráficos externas. KaTeX se emplea para escribir correctamente las fórmulas y requiere acceso a su CDN. En caso de no tener acceso, las ecuaciones permanecen visibles en notación LaTeX. GitHub Pages sirve los archivos de forma estática.
-
-**Nota de autoría:** la web presenta los trabajos grupales y conserva los créditos tal como figuran en sus archivos originales; no asigna a participantes individuales los resultados de cada algoritmo.
-
-## Propuesta: balance de carga y recursos
-
-Queremos que los cuatro vehículos trabajen con cargas próximas al promedio (835/4 = 208,75), en lugar de que el cuarto salga con 116. La medida simple es el rango carga máxima menos carga mínima, que disminuye de **134 a 29** en la alternativa factible. El nuevo escenario satisface las 23 visitas, cuatro rutas, capacidad de 250 y costo Manhattan de **702**.
-
-Para una optimización futura proponemos minimizar la distancia más una penalización por desviación absoluta de carga (peso λ); la extensión a ACO capacitada con balance queda planteada, **no se afirma ejecutada**. El menor desequilibrio de carga podría repartir mejor esfuerzos, pero el desgaste del vehículo exige analizar además kilómetros, duración y condiciones operativas.
+La visualización de rutas es un esquema geométrico del orden de visita; los costos se obtienen exclusivamente de la matriz Manhattan.
