@@ -1,0 +1,440 @@
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.45cm,columnsep=0.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,colortbl}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{float}
+
+\definecolor{un}{HTML}{1F3A5F}
+\definecolor{soft}{HTML}{E4EFD2}
+\definecolor{warn}{HTML}{FFE9C2}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\renewcommand{\tablename}{Tabla}
+\titleformat{\section}{\large\bfseries\color{un}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{un}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{leftmargin=1.1em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\intextsep}{5pt}
+\setlength{\textfloatsep}{8pt}
+\newcommand{\pesos}[1]{\$#1}
+
+\begin{document}
+
+\twocolumn[{
+\begin{center}
+{\small 9 de noviembre de 2026}\\[4pt]
+{\bfseries UNIVERSIDAD DEL NORTE}\\
+Maestría en Ingeniería Industrial\\
+Curso: Programación Lineal\\
+Profesora: Luceny Guzmán Acuña\\[6pt]
+{\Large\bfseries\color{un} Modelos de transporte}\\[6pt]
+Marco Granado \quad Entissar Khorfan \quad Juan Polo \quad Jairo Serrano \quad Jenaan Tarabein
+\end{center}
+\vspace{4pt}
+}]
+
+%=====================================================================
+\section{Ejercicio 1: modelo desbalanceado}
+%=====================================================================
+
+Tres plantas (X, Y, Z) suministran gravilla a tres proyectos (A, B, C). Se busca el programa
+de envíos (camiones por semana) que minimice el costo total de transporte, respetando la
+capacidad de las plantas y el requerimiento de los proyectos.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{l|ccc|c}
+\toprule
+\textbf{Costo (\$/camión)} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{Oferta}\\
+\midrule
+Planta X & 4 & 8 & 8 & 76\\
+Planta Y & 16 & 24 & 16 & 82\\
+Planta Z & 8 & 16 & 24 & 77\\
+\midrule
+\textbf{Demanda} & 72 & 102 & 41 & \\
+\bottomrule
+\end{tabular}
+\caption{Datos del problema.}
+\end{table}
+
+\subsection{Modelo de PL primal (balanceado con destino ficticio D)}
+
+\textbf{Balanceo.} La oferta total ($76+82+77 = 235$) supera la demanda total
+($72+102+41 = 215$) en 20 camiones. Agregamos un destino ficticio D con demanda 20 y costo 0.
+Así todas las restricciones quedan de igualdad.
+
+\textbf{Variables.} $x_{ij}$ = camiones enviados por semana de la planta $i$ al destino $j$
+($i$: 1 = X, 2 = Y, 3 = Z; $j$: 1 = A, 2 = B, 3 = C, 4 = D). Las variables $x_{14}$, $x_{24}$,
+$x_{34}$ son los camiones de X, Y, Z que \textbf{no se envían} (capacidad ociosa). Son 12
+variables.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{l|cccc}
+\toprule
+& \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D (fict.)}\\
+\midrule
+\textbf{X} & $x_{11}$ (4) & $x_{12}$ (8) & $x_{13}$ (8) & $x_{14}$ (0)\\
+\textbf{Y} & $x_{21}$ (16) & $x_{22}$ (24) & $x_{23}$ (16) & $x_{24}$ (0)\\
+\textbf{Z} & $x_{31}$ (8) & $x_{32}$ (16) & $x_{33}$ (24) & $x_{34}$ (0)\\
+\bottomrule
+\end{tabular}
+\caption{Las 12 variables del modelo balanceado y su costo.}
+\end{table}
+
+\textbf{FO:}
+\[
+\begin{aligned}
+\text{Min } Z ={}& 4x_{11} + 8x_{12} + 8x_{13} + 0x_{14}\\
+&+ 16x_{21} + 24x_{22} + 16x_{23} + 0x_{24}\\
+&+ 8x_{31} + 16x_{32} + 24x_{33} + 0x_{34}
+\end{aligned}
+\]
+
+\textbf{Sujeto a:}
+\[
+\begin{array}{lrcl}
+\text{R1 Oferta X:} & 1x_{11} + 1x_{12} + 1x_{13} + 1x_{14} & = & 76\\
+\text{R2 Oferta Y:} & 1x_{21} + 1x_{22} + 1x_{23} + 1x_{24} & = & 82\\
+\text{R3 Oferta Z:} & 1x_{31} + 1x_{32} + 1x_{33} + 1x_{34} & = & 77\\
+\text{R4 Demanda A:} & 1x_{11} + 1x_{21} + 1x_{31} & = & 72\\
+\text{R5 Demanda B:} & 1x_{12} + 1x_{22} + 1x_{32} & = & 102\\
+\text{R6 Demanda C:} & 1x_{13} + 1x_{23} + 1x_{33} & = & 41\\
+\text{R7 Ficticio D:} & 1x_{14} + 1x_{24} + 1x_{34} & = & 20\\
+& x_{ij} & \geq & 0
+\end{array}
+\]
+R1--R3: lo disponible en cada planta se envía o queda en D. R4--R6: cada proyecto recibe lo
+que requiere. R7: D recoge los 20 camiones sobrantes.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l|cccc|cccc|cccc|c|c}
+\toprule
+\textbf{Restricción} & $x_{11}$ & $x_{12}$ & $x_{13}$ & $x_{14}$ & $x_{21}$ & $x_{22}$ & $x_{23}$ & $x_{24}$ & $x_{31}$ & $x_{32}$ & $x_{33}$ & $x_{34}$ & \textbf{Signo} & \textbf{LD}\\
+\midrule
+R1 Oferta X   & 1&1&1&1 & 0&0&0&0 & 0&0&0&0 & = & 76\\
+R2 Oferta Y   & 0&0&0&0 & 1&1&1&1 & 0&0&0&0 & = & 82\\
+R3 Oferta Z   & 0&0&0&0 & 0&0&0&0 & 1&1&1&1 & = & 77\\
+R4 Demanda A & 1&0&0&0 & 1&0&0&0 & 1&0&0&0 & = & 72\\
+R5 Demanda B & 0&1&0&0 & 0&1&0&0 & 0&1&0&0 & = & 102\\
+R6 Demanda C & 0&0&1&0 & 0&0&1&0 & 0&0&1&0 & = & 41\\
+R7 Ficticio D & 0&0&0&1 & 0&0&0&1 & 0&0&0&1 & = & 20\\
+\midrule
+\textbf{Costo en Z} & 4&8&8&0 & 16&24&16&0 & 8&16&24&0 & & \\
+\bottomrule
+\end{tabular}
+\caption{Ejercicio 1: matriz de coeficientes del primal balanceado. Sus columnas son las filas del dual.}
+\end{table*}
+
+\subsection{Solución del primal (Excel, Solver)}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{l|cccc|c}
+\toprule
+& \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{Costo}\\
+\midrule
+X & 0 & \cellcolor{soft}76 & 0 & 0 & 76(8) = 608\\
+Y & \cellcolor{soft}21 & 0 & \cellcolor{soft}41 & \cellcolor{soft}20 & 21(16)+41(16) = 992\\
+Z & \cellcolor{soft}51 & \cellcolor{soft}26 & 0 & 0 & 51(8)+26(16) = 824\\
+\midrule
+\multicolumn{5}{r}{\textbf{Z mínimo}} & \textbf{\pesos{2.424}}\\
+\bottomrule
+\end{tabular}
+\caption{Programa óptimo en Excel (camiones/semana).}
+\end{table}
+
+Solver: Min Z, variables $x_{ij}$ (C13:F15), restricciones de igualdad, no negatividad,
+Simplex LP. Resultado: $x_{12}=76$, $x_{21}=21$, $x_{23}=41$, $x_{24}=20$, $x_{31}=51$,
+$x_{32}=26$; las demás valen 0. X y Z despachan toda su capacidad; Y queda con 20 camiones sin usar.
+
+\subsection{Modelo de PL dual}
+
+\textbf{Variables.} Una por cada restricción del primal. Como todas las restricciones del
+primal son de igualdad, \textbf{todas son no restringidas en signo}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{cll}
+\toprule
+\textbf{Var.} & \textbf{Asociada a} & \textbf{Significado}\\
+\midrule
+$w_1$ & R1 oferta X & valor de 1 camión en X\\
+$w_2$ & R2 oferta Y & valor de 1 camión en Y\\
+$w_3$ & R3 oferta Z & valor de 1 camión en Z\\
+$w_4$ & R4 demanda A & valor de 1 camión en A\\
+$w_5$ & R5 demanda B & valor de 1 camión en B\\
+$w_6$ & R6 demanda C & valor de 1 camión en C\\
+$w_7$ & R7 ficticio D & valor de 1 camión no enviado\\
+\bottomrule
+\end{tabular}
+\caption{Variables del dual.}
+\end{table}
+
+\textbf{FO} (coeficientes = lados derechos del primal):
+\[
+\text{Max } W = 76w_1 + 82w_2 + 77w_3 + 72w_4 + 102w_5 + 41w_6 + 20w_7
+\]
+
+\textbf{Sujeto a:} una restricción por cada ruta $x_{ij}$. El primal minimiza con $x_{ij}\geq 0$, por
+eso son de tipo $\leq$, con el costo de la ruta como lado derecho.
+\[
+\begin{array}{lll}
+\text{D1 } (x_{11}) & \text{X}\to\text{A:} & 1w_1 + 1w_4 \leq 4\\
+\text{D2 } (x_{12}) & \text{X}\to\text{B:} & 1w_1 + 1w_5 \leq 8\\
+\text{D3 } (x_{13}) & \text{X}\to\text{C:} & 1w_1 + 1w_6 \leq 8\\
+\text{D4 } (x_{14}) & \text{X}\to\text{D:} & 1w_1 + 1w_7 \leq 0\\
+\text{D5 } (x_{21}) & \text{Y}\to\text{A:} & 1w_2 + 1w_4 \leq 16\\
+\text{D6 } (x_{22}) & \text{Y}\to\text{B:} & 1w_2 + 1w_5 \leq 24\\
+\text{D7 } (x_{23}) & \text{Y}\to\text{C:} & 1w_2 + 1w_6 \leq 16\\
+\text{D8 } (x_{24}) & \text{Y}\to\text{D:} & 1w_2 + 1w_7 \leq 0\\
+\text{D9 } (x_{31}) & \text{Z}\to\text{A:} & 1w_3 + 1w_4 \leq 8\\
+\text{D10 } (x_{32}) & \text{Z}\to\text{B:} & 1w_3 + 1w_5 \leq 16\\
+\text{D11 } (x_{33}) & \text{Z}\to\text{C:} & 1w_3 + 1w_6 \leq 24\\
+\text{D12 } (x_{34}) & \text{Z}\to\text{D:} & 1w_3 + 1w_7 \leq 0
+\end{array}
+\]
+$w_1, w_2, w_3, w_4, w_5, w_6, w_7$ no restringidas.
+
+\subsection{Solución del dual (Excel)}
+
+Solver: Max W, variables $w$ (D14:D20) sin no negatividad (libres), restricciones
+$\leq$, Simplex LP.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cl>{\columncolor{soft}}cc}
+\toprule
+\textbf{Var. dual} & \textbf{Asociada a} & \textbf{Valor} & \textbf{Coef. en Z}\\
+\midrule
+$w_1$ & Oferta Planta X & $-16$ & 76\\
+$w_2$ & Oferta Planta Y & 0 & 82\\
+$w_3$ & Oferta Planta Z & $-8$ & 77\\
+$w_4$ & Demanda Proyecto A & 16 & 72\\
+$w_5$ & Demanda Proyecto B & 24 & 102\\
+$w_6$ & Demanda Proyecto C & 16 & 41\\
+$w_7$ & Demanda Proyecto D & 0 & 20\\
+\bottomrule
+\end{tabular}
+\caption{Variables del dual (tomado de nuestra hoja de Excel).}
+\end{table}
+
+$W = 76(-16) + 82(0) + 77(-8) + 72(16) + 102(24) + 41(16) + 20(0)$\\
+\hspace*{1.2em}$= -1.216 - 616 + 1.152 + 2.448 + 656 = \mathbf{2.424}$
+
+Se cumple la dualidad fuerte: \textbf{W = Z = \pesos{2.424}}. Como el modelo es balanceado,
+una restricción es redundante y los duales quedan definidos salvo una constante; se toma
+$w_7 = 0$ como referencia (un camión no enviado no vale nada).
+
+\subsection{Interpretación económica}
+
+\textbf{Función objetivo.} El primal minimiza lo que la empresa gasta en transporte. El dual
+representa lo máximo que cobraría un operador logístico por encargarse del transporte,
+asignando un valor al camión en cada planta ($w_1$ a $w_3$) y en cada destino ($w_4$ a $w_7$).
+En el óptimo ambos valen \pesos{2.424}.
+
+\textbf{Restricciones del primal.} R1 a R3: capacidad de cada planta (lo que va a D es
+capacidad ociosa). R4 a R6: requerimiento de cada proyecto. R7: los 20 camiones sobrantes.
+
+\textbf{Restricciones del dual.} En cada ruta, \emph{valor del camión en la planta + valor en
+el destino $\leq$ costo de la ruta}: ninguna ruta puede generar más valor de lo que cuesta.
+
+\textbf{Variables duales.} Con $w_7 = 0$, cada $w$ es el cambio en el costo total si su oferta
+o demanda aumenta en un camión (D absorbe o cede ese camión sin costo):
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lc>{\raggedright\arraybackslash}p{3.7cm}}
+\toprule
+\textbf{Si…} & $\boldsymbol{\Delta}$\textbf{Z} & \textbf{Ajuste de la solución}\\
+\midrule
+X +1 camión & $w_1 = -16$ & X$\to$B $+$, Z$\to$B $-$, Z$\to$A $+$, Y$\to$A $-$, Y$\to$D $+$\\
+Y +1 camión & $w_2 = 0$ & Y$\to$D $+$\\
+Z +1 camión & $w_3 = -8$ & Z$\to$A $+$, Y$\to$A $-$, Y$\to$D $+$\\
+A pide +1 & $w_4 = 16$ & Y$\to$A $+$, Y$\to$D $-$\\
+B pide +1 & $w_5 = 24$ & Z$\to$B $+$, Z$\to$A $-$, Y$\to$A $+$, Y$\to$D $-$\\
+C pide +1 & $w_6 = 16$ & Y$\to$C $+$, Y$\to$D $-$\\
+\bottomrule
+\end{tabular}
+\caption{Lectura marginal de las $w$.}
+\end{table}
+
+Ejemplo X: $\Delta Z = 8 - 16 + 8 - 16 + 0 = -16$. Conviene ampliar primero X (ahorra \pesos{16}),
+luego Z (\pesos{8}); ampliar Y no ahorra nada porque ya le sobran 20. B es el proyecto más caro
+de atender en el margen (\pesos{24} por camión).
+
+\textbf{Análisis de sensibilidad.} Con los valores duales revisamos qué pasa si cambian las
+capacidades o los requerimientos. La planta X es la que más conviene ampliar: cada camión
+adicional baja el costo semanal en \pesos{16}. En Z el ahorro es de \pesos{8} por camión y en Y
+no hay ahorro, porque ya tiene 20 camiones sin usar. Estos valores se mantienen hasta 21
+camiones adicionales; desde el camión 22 el ahorro de X baja a \pesos{8} y el de Z llega a
+cero.
+
+Si en vez de ampliar se reduce la capacidad, Y puede bajar hasta 20 camiones sin que el costo
+cambie. En X y en Z, cada camión menos sube el costo en \pesos{16} y \pesos{8}.
+
+Con los proyectos pasa algo parecido: un camión más en A o en C aumenta el costo en \pesos{16}
+y uno más en B lo aumenta en \pesos{24}. Esto vale mientras el aumento no pase de 20 camiones,
+que es la capacidad libre que tienen las plantas.
+
+Como el primal tiene un óptimo alternativo (con Y$\to$A o con Y$\to$B), revisamos que esto no
+dependiera del plan escogido: los dos tienen los mismos valores duales. Para comprobarlo
+cambiamos en Solver la capacidad de X a 77 y el costo bajó a \pesos{2.408}, o sea \pesos{16}
+menos, lo que coincide con $w_1 = -16$.
+
+\subsection{Holgura complementaria}
+
+En nuestra hoja de Excel evaluamos cada restricción dual con los valores óptimos. La holgura es
+$b - $ lado izquierdo:
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc|c}
+\toprule
+\textbf{Ruta} & \textbf{Lado izq.} & \textbf{Signo} & \textbf{b} & \textbf{Holgura} & $\boldsymbol{x_{ij}}$\\
+\midrule
+X$\to$A & 0 & $\leq$ & 4 & 4 & 0\\
+X$\to$B & 8 & $\leq$ & 8 & \cellcolor{soft}0 & 76\\
+X$\to$C & 0 & $\leq$ & 8 & 8 & 0\\
+X$\to$D & $-16$ & $\leq$ & 0 & 16 & 0\\
+Y$\to$A & 16 & $\leq$ & 16 & \cellcolor{soft}0 & 21\\
+Y$\to$B & 24 & $\leq$ & 24 & \cellcolor{warn}0 & 0\\
+Y$\to$C & 16 & $\leq$ & 16 & \cellcolor{soft}0 & 41\\
+Y$\to$D & 0 & $\leq$ & 0 & \cellcolor{soft}0 & 20\\
+Z$\to$A & 8 & $\leq$ & 8 & \cellcolor{soft}0 & 51\\
+Z$\to$B & 16 & $\leq$ & 16 & \cellcolor{soft}0 & 26\\
+Z$\to$C & 8 & $\leq$ & 24 & 16 & 0\\
+Z$\to$D & $-8$ & $\leq$ & 0 & 8 & 0\\
+\midrule
+\multicolumn{6}{c}{$w_1, w_2, w_3, w_4, w_5, w_6, w_7$ no restringidas}\\
+\bottomrule
+\end{tabular}
+\caption{Restricciones del dual en el óptimo (Excel) y holgura.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{$x_{ij} > 0 \Rightarrow$ holgura 0:} las 6 rutas usadas cumplen
+costo $= w_i + w_j$. Solo se usan rutas que no cuestan más de lo que valen.
+\item \textbf{Holgura $> 0 \Rightarrow x_{ij} = 0$:} la holgura es lo que sube Z por cada camión
+forzado en esa ruta (X$\to$A \pesos{4}, X$\to$C \pesos{8}, Z$\to$C \pesos{16}). Dejar ociosa
+capacidad de X cuesta \pesos{16} y de Z \pesos{8}; por eso ambas despachan todo.
+\item \textbf{Recursos:} Y tiene 20 camiones sin usar y su valor marginal es $w_2 = 0$; X y Z se
+agotan y su valor es distinto de cero ($-16$ y $-8$).
+\item \textbf{Óptimo alternativo:} Y$\to$B no se usa pero tiene holgura 0. El ciclo
+Y$\to$B $+$, Z$\to$B $-$, Z$\to$A $+$, Y$\to$A $-$ cuesta $24-16+8-16=0$: se pueden mover
+hasta 21 camiones sin cambiar Z = \pesos{2.424}.
+\end{itemize}
+
+%=====================================================================
+\section{Ejercicio 3: rutas prohibidas}
+%=====================================================================
+
+Programar la producción de 4 semanas (demandas 300, 700, 900 y 800) al mínimo costo.
+Capacidad regular: 700/semana a \pesos{1.000} (semanas 1--2) y \pesos{1.500} (semanas 3--4).
+Horas extras: +200 en semanas 2 y 3, con \pesos{500} más. Inventario: \pesos{300}/unidad/semana.
+
+\textbf{Planteamiento como transporte.} Orígenes = fuentes de producción; destinos = demanda de
+cada semana. Costo de ruta = producción + \pesos{300} por semana guardada. Producir para una
+semana anterior está \textbf{prohibido}: costo M = \pesos{30.000.000}. Capacidad 3.200 $>$
+demanda 2.700, por eso se agrega un \textbf{destino ficticio} de 500 con costo 0.
+
+\textbf{Variables.} $x_{ij}$ = unidades producidas en el origen $i$ para vender en la semana
+$j$. Orígenes $i$: 1 = S1 regular, 2 = S2 regular, 3 = S2 extra, 4 = S3 regular,
+5 = S3 extra, 6 = S4 regular. Destinos $j$: 1--4 = semanas, 5 = ficticio. Son 30 variables.
+
+\textbf{FO} (M = 30.000.000):
+\[
+\begin{aligned}
+\text{Min } Z ={}& 1000x_{11} + 1300x_{12} + 1600x_{13} + 1900x_{14} + 0x_{15}\\
+&+ Mx_{21} + 1000x_{22} + 1300x_{23} + 1600x_{24} + 0x_{25}\\
+&+ Mx_{31} + 1500x_{32} + 1800x_{33} + 2100x_{34} + 0x_{35}\\
+&+ Mx_{41} + Mx_{42} + 1500x_{43} + 1800x_{44} + 0x_{45}\\
+&+ Mx_{51} + Mx_{52} + 2000x_{53} + 2300x_{54} + 0x_{55}\\
+&+ Mx_{61} + Mx_{62} + Mx_{63} + 1500x_{64} + 0x_{65}
+\end{aligned}
+\]
+
+\textbf{Sujeto a:}
+
+\emph{Oferta (capacidad de cada origen):}
+{\footnotesize
+\[
+\begin{array}{lrcl}
+\text{S1 reg.:} & 1x_{11}+1x_{12}+1x_{13}+1x_{14}+1x_{15} & = & 700\\
+\text{S2 reg.:} & 1x_{21}+1x_{22}+1x_{23}+1x_{24}+1x_{25} & = & 700\\
+\text{S2 extra:} & 1x_{31}+1x_{32}+1x_{33}+1x_{34}+1x_{35} & = & 200\\
+\text{S3 reg.:} & 1x_{41}+1x_{42}+1x_{43}+1x_{44}+1x_{45} & = & 700\\
+\text{S3 extra:} & 1x_{51}+1x_{52}+1x_{53}+1x_{54}+1x_{55} & = & 200\\
+\text{S4 reg.:} & 1x_{61}+1x_{62}+1x_{63}+1x_{64}+1x_{65} & = & 700
+\end{array}
+\]
+}
+\emph{Demanda (de cada semana y ficticio):}
+{\footnotesize
+\[
+\begin{array}{lrcl}
+\text{Sem. 1:} & 1x_{11}+1x_{21}+1x_{31}+1x_{41}+1x_{51}+1x_{61} & = & 300\\
+\text{Sem. 2:} & 1x_{12}+1x_{22}+1x_{32}+1x_{42}+1x_{52}+1x_{62} & = & 700\\
+\text{Sem. 3:} & 1x_{13}+1x_{23}+1x_{33}+1x_{43}+1x_{53}+1x_{63} & = & 900\\
+\text{Sem. 4:} & 1x_{14}+1x_{24}+1x_{34}+1x_{44}+1x_{54}+1x_{64} & = & 800\\
+\text{Fict.:} & 1x_{15}+1x_{25}+1x_{35}+1x_{45}+1x_{55}+1x_{65} & = & 500\\
+& x_{ij} & \geq & 0
+\end{array}
+\]
+}
+
+
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l|ccccc|c|c}
+\toprule
+\textbf{Prod./vend.} & \textbf{S1} & \textbf{S2} & \textbf{S3} & \textbf{S4} & \textbf{Fict.} & \textbf{Total} & \textbf{Oferta}\\
+\midrule
+Semana 1 & \cellcolor{soft}300 & 0 & \cellcolor{soft}200 & \cellcolor{soft}100 & 100 & 700 & 700\\
+Semana 2 & 0 & \cellcolor{soft}700 & 0 & 0 & 0 & 700 & 700\\
+Extra 2 & 0 & 0 & 0 & 0 & 200 & 200 & 200\\
+Semana 3 & 0 & 0 & \cellcolor{soft}700 & 0 & 0 & 700 & 700\\
+Extra 3 & 0 & 0 & 0 & 0 & 200 & 200 & 200\\
+Semana 4 & 0 & 0 & 0 & \cellcolor{soft}700 & 0 & 700 & 700\\
+\midrule
+\textbf{Total} & 300 & 700 & 900 & 800 & 500 & & \\
+\textbf{Demanda} & 300 & 700 & 900 & 800 & 500 & & 3.200\\
+\bottomrule
+\end{tabular}
+\caption{Solución en Excel (unidades). \textbf{F.O. = \$3.610.000}.}
+\end{table}
+
+\textbf{Análisis:}
+\begin{itemize}
+\item \textbf{Plan:} S1 produce 600 (300 para S1, 200 para S3, 100 para S4); S2, S3 y S4
+producen 700 cada una. \textbf{No se usan horas extras.}
+\item \textbf{Por qué:} S3 y S4 piden 1.700 y solo hay 1.400 regulares. Las 300 faltantes salen
+de S1 guardadas (\pesos{1.600}--\pesos{1.900}), más barato que horas extras
+(\pesos{1.800}--\pesos{2.300}).
+\item \textbf{Costo:} producción \pesos{3.400.000} + inventario \pesos{210.000} =
+\textbf{\pesos{3.610.000}}.
+\item Las rutas M quedan en 0 (no hay pedidos atrasados) y el ficticio (500) es la capacidad
+sin usar: 100 de S1 y las 400 de horas extras.
+\end{itemize}
+
+\end{document}

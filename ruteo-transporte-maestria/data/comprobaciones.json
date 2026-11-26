@@ -1,0 +1,18 @@
+{
+  "nodes": 24,
+  "distance": 24,
+  "totalDemand": 835,
+  "tsp": 500,
+  "cluster1": 160,
+  "cvrp": 682,
+  "cvrpLoad": [
+    240,
+    229,
+    250,
+    116
+  ],
+  "primal": 2424,
+  "dual": 2424,
+  "exercise3": 3610000,
+  "source": "aritmética de consistencia, no reoptimización"
+}
