@@ -4,28 +4,24 @@ const intl=new Intl.NumberFormat('es-CO',{maximumFractionDigits:2});
 const fmt=v=>intl.format(v);
 const esc=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
 let DATA=null;
-let currentTopic='ruteo';
 const colors=['#07988d','#377ac5','#d28b44','#9b62a8'];
-function selectTopic(topic,anchor=null){
- currentTopic=topic==='transporte'?'transporte':'ruteo';
- document.querySelectorAll('.topic-page').forEach(page=>page.hidden=page.dataset.topic!==currentTopic);
- document.querySelectorAll('[data-tab]').forEach(b=>{let active=b.dataset.tab===currentTopic;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});
- document.querySelectorAll('.side-link').forEach(a=>a.classList.toggle('active',(a.getAttribute('href')==='\x23'+(anchor||currentTopic+'-inicio'))));
- if(anchor){const el=$(anchor);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
-}
 function setupNavigation(){
- document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{selectTopic(b.dataset.tab);history.replaceState(null,'','#'+b.dataset.tab+'-inicio');window.scrollTo({top:0,behavior:'smooth'})}));
  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',ev=>{
-   const id=a.getAttribute('href').slice(1),section=$(id);if(!section)return;
-   ev.preventDefault();const page=section.closest('.topic-page');
-   selectTopic(page?page.dataset.topic:currentTopic,id);
-   history.replaceState(null,'','#'+id);section.scrollIntoView({behavior:'smooth',block:'start'});
-   $('sidebar').classList.remove('mobile-open');$('mobile-menu').setAttribute('aria-expanded','false');
+  const id=a.getAttribute('href').slice(1),section=$(id);
+  if(!section)return;
+  ev.preventDefault();
+  history.replaceState(null,'','#'+id);
+  document.querySelectorAll('.side-link').forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+id));
+  section.scrollIntoView({behavior:'smooth',block:'start'});
+  $('sidebar').classList.remove('mobile-open');
+  $('mobile-menu').setAttribute('aria-expanded','false');
  }));
- $('mobile-menu').addEventListener('click',()=>{const show=$('sidebar').classList.toggle('mobile-open');$('mobile-menu').setAttribute('aria-expanded',String(show))});
- const hash=location.hash.slice(1);const target=$(hash);
- if(target){const page=target.closest('.topic-page');selectTopic(page?page.dataset.topic:'ruteo');}
- else selectTopic('ruteo');
+ $('mobile-menu').addEventListener('click',()=>{
+  const show=$('sidebar').classList.toggle('mobile-open');
+  $('mobile-menu').setAttribute('aria-expanded',String(show));
+ });
+ const id=location.hash.slice(1);
+ if(id && $(id))document.querySelectorAll('.side-link').forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+id));
 }
 function renderMath(){
  if(typeof window.renderMathInElement==='function'){
@@ -35,7 +31,7 @@ function renderMath(){
 function setupData(d){
  const v=d.ruteo;
  if(v.nodes.length!==24||v.dist.length!==24||v.tsp.cost!==500||v.cvrp.cost!==682){throw new Error('Datos originales incompletos o inconsistentes')}
- renderDistances(v);renderClusters(v);renderTSP(v);renderCVRP(v);renderBalance(v);renderACO(v);renderSensitivity(v);renderDual(d.transporte);renderMethodBars(v);
+ renderDistances(v);renderClusters(v);renderTSP(v);renderCVRP(v);renderBalance(v);renderACO(v);renderSensitivity(v);renderMethodBars(v);
 }
 function renderMethodBars(v){
  const methods=v.comparacion.filter(x=>x.metodo!=='Óptimo exacto MILP'&&!x.metodo.toLowerCase().includes('vecino'));
@@ -132,10 +128,6 @@ function renderACO(v){
 function renderSensitivity(v){
  $('sensitivity-body').innerHTML=v.sensibilidad.map(s=>`<tr><td><strong>${esc(s.metodo)}</strong></td><td>${esc(s.params)}</td><td class="num">${fmt(s.mejor)}</td><td class="num">${fmt(s.promedio)}</td><td class="num">${fmt(s.desv)}</td><td class="num">${fmt(s.iter)}</td><td class="num">${fmt(s.brecha)} %</td></tr>`).join('');
 }
-function renderDual(t){
- const plants=['X','Y','Z'],dest=['A','B','C','D'];
- $('dual-slack-body').innerHTML=t.costo.flatMap((row,i)=>row.map((cost,j)=>`<tr><td><strong>${plants[i]} → ${dest[j]}</strong></td><td class="num">${fmt(cost)}</td><td class="num">${fmt(t.dual[i]+t.dual[3+j])}</td><td class="num">${t.holgura[i][j]===0?'<span class="tiny-badge">0</span>':fmt(t.holgura[i][j])}</td><td class="num">${fmt(t.primal[i][j])}</td></tr>`)).join('');
-}
 async function main(){
  setupNavigation();renderMath();
  try{
@@ -144,6 +136,6 @@ async function main(){
   DATA=await resp.json();setupData(DATA);
  }catch(e){document.body.classList.add('error');console.error('No se pudieron inicializar las visualizaciones:',e);}
  // The contents are statically present even when data fails.
- if(location.hash){const target=$(location.hash.slice(1));if(target){const page=target.closest('.topic-page');selectTopic(page?page.dataset.topic:'ruteo',target.id)}}
+ if(location.hash){const target=$(location.hash.slice(1));if(target)target.scrollIntoView({behavior:'smooth',block:'start'})}
 }
 document.addEventListener('DOMContentLoaded',main);
