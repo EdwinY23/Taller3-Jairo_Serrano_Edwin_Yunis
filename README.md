@@ -1,11 +1,12 @@
-## Acceso a los talleres de Gestión de Operaciones
+## Acceso a proyectos y talleres de la Maestría
 
 | Taller | Presentación interactiva | Código y archivos |
 |---|---|---|
 | **Taller 3 — Tecnología de Grupos** | [Abrir dashboard](https://edwiny23.github.io/Taller3-Jairo_Serrano_Edwin_Yunis/) | [Archivos del Taller 3](https://github.com/EdwinY23/Taller3-Jairo_Serrano_Edwin_Yunis) |
 | **Taller 5 — Planeación de Operaciones (Clean King)** | **[Abrir dashboard del Taller 5](https://edwiny23.github.io/Taller3-Jairo_Serrano_Edwin_Yunis/taller5-planeacion-operaciones/)** | **[Ver carpeta del Taller 5](taller5-planeacion-operaciones/)** · [Notebook Colab](https://colab.research.google.com/github/EdwinY23/Taller3-Jairo_Serrano_Edwin_Yunis/blob/main/taller5-planeacion-operaciones/Taller5_Planeacion_CleanKing.ipynb) |
+| **Ruteo de vehículos y modelos de transporte** | **[Abrir dashboard interactivo](https://edwiny23.github.io/Taller3-Jairo_Serrano_Edwin_Yunis/ruteo-transporte-maestria/)** | **[Ver análisis, notebook y modelos exactos](ruteo-transporte-maestria/)** |
 
-> **Ubicación:** El Taller 5 se encuentra en la carpeta `taller5-planeacion-operaciones/` de este repositorio. No se creó un repositorio de GitHub separado.
+> **Organización:** los proyectos se mantienen en carpetas independientes dentro de este repositorio. El Taller 5 está en `taller5-planeacion-operaciones/` y el nuevo análisis de ruteo y transporte está en `ruteo-transporte-maestria/`.
 
 ---
 
