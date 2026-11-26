@@ -26,7 +26,6 @@ function setupNavigation(){
  const hash=location.hash.slice(1);const target=$(hash);
  if(target){const page=target.closest('.topic-page');selectTopic(page?page.dataset.topic:'ruteo');}
  else selectTopic('ruteo');
- $('sources-top').addEventListener('click',()=>{document.querySelectorAll('.topic-page').forEach(p=>p.hidden=false)});
 }
 function renderMath(){
  if(typeof window.renderMathInElement==='function'){
